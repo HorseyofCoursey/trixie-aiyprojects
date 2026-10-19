@@ -1,9 +1,11 @@
+✅ Working on Raspberry Pi OS Trixie (kernel 6.12): speaker playback, microphone recording, button, LED.
+
 # Notes from HorseyofCoursey
 Once upon a time there was a kit that was a collaboration between Google and Raspberry Pi that came with a convenient board https://pinout.xyz/pinout/aiy_voice_bonnet a "do-it-yourself intelligent speaker".
 
 They have been paper weights for years as updates to OS's left this board behind. The most recent progress was from viraniac to make it work in Bulleye, but it didn't have full functionality with the microphone (someone please correct me if I'm wrong about that).
 
-So I forked viraniac's progress and continued to work on it to make it work in Trixie.
+So I forked viraniac's progress and continued to work on it to make it work in Trixie. Plus fixed the microphone. 
 
 What it took to make it work in Trixie:
 * 2 API renames in the sound driver and rt5645 codec
@@ -13,6 +15,7 @@ What it took to make it work in Trixie:
 * Full pwm_chip API rewrite for the new 6.12 ownership model
 * 1 device tree compatible string fix for BCM2837
 * Makefiles converted to out-of-tree obj-m style
+* Diagnosed and fixed silent microphone capture. The sound card registered, but recordings were pure silence (peak amplitude 0.0). I ruled out the DMIC path and the mute GPIO, then traced it to the RT5645 codec's analog boost (BST) inputs not being routed to the ADC. The bonnet uses analog mics, not DMICs. After enabling the BST → RECMIX → ADC1 capture path and tuning the preamp gain to avoid saturation noise, recording works cleanly.
 
 There were other kit versions that had different hats but this is the only one I have. If anyone want to mail me there old hats to the USA I could try to get other versions to work too.
 
